@@ -35,6 +35,7 @@ SKM 是一个简单而强大的 SSH 密钥管理工具。它帮助您轻松管�
 * 使用 `skm audit` 审计已存储密钥的强度、口令保护与年龄
 * 使用 `skm publish` 将公钥上传到 GitHub、GitLab 或 Bitbucket
 * 多命令共享的提示界面（带模糊搜索）选择 SSH 密钥
+* 支持 bash、zsh、fish 的 Tab 自动补全（命令、选项与密钥别名）
 * 自定义 SSH 密钥存储路径
 * 可插拔的钩子机制：支持 `post-use`、`post-create`、`pre-delete`、`post-copy` 事件（按密钥与全局两级）
 
@@ -65,6 +66,28 @@ go get github.com/TimothyYe/skm/cmd/skm
 #### 手动安装
 
 从 [releases](https://github.com/TimothyYe/skm/releases) 下载并解压到 /usr/bin 或您的 PATH 目录。
+
+#### Shell 自动补全
+
+按 <kbd>Tab</kbd> 即可补全命令、选项以及您的密钥别名：
+
+```bash
+% skm u <Tab>
+client-a  personal  work
+```
+
+将对应 shell 的那一行加入其配置文件，然后打开一个新终端：
+
+```bash
+# bash：~/.bashrc（macOS 上为 ~/.bash_profile）
+eval "$(skm completion bash)"
+
+# zsh：加在 ~/.zshrc 末尾
+source <(skm completion zsh)
+
+# fish：~/.config/fish/config.fish
+skm completion fish | source
+```
 
 ## 使用方法
 ```bash
@@ -104,6 +127,7 @@ COMMANDS:
      trash            Manage soft-deleted SSH keys
      hook             Inspect hooks wired to SKM events
      cache            Add your SSH to SSH agent cache via alias name
+     completion       Print the shell completion script for bash, zsh, or fish
      help, h          Shows a list of commands or help for one command
 
 GLOBAL OPTIONS:

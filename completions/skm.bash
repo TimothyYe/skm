@@ -1,62 +1,41 @@
-_get_skm_dirs() {
-    ls ~/.skm
-}
+# bash completion for skm. Load it with: eval "$(skm completion bash)"
+#
+# Candidates come from the hidden `skm __complete` command, one per line as
+# "value<TAB>description", or the single line ":files" to ask for file names.
 
-_get_skm_commands() {
-    echo "init create ls use delete rename copy display backup restore cache help"
-}
+_skm_complete() {
+    local line="${COMP_LINE:0:COMP_POINT}" IFS=$' \t\n' cur head out candidate
+    local -a words
 
-_skm_autocomplete() {
-    local cur prev opts
+    # COMP_WORDS splits "--key=work" differently across bash versions, so split
+    # the line on whitespace instead.
+    read -ra words <<< "$line"
+    [[ "$line" == *[[:space:]] ]] && words+=("")
+    cur="${words[${#words[@]}-1]}"
 
     COMPREPLY=()
-    cur="${COMP_WORDS[COMP_CWORD]}"
-    prev="${COMP_WORDS[COMP_CWORD-1]}"
+    out="$(command skm __complete "${words[@]:1}" 2>/dev/null)" || return 0
+    if [[ "$out" == ":files" ]]; then
+        compopt -o default 2>/dev/null
+        return 0
+    fi
 
-    case "${prev}" in
-        init|i)
-            COMPREPLY=( $(compgen -W "" -- ${cur}) )
-            ;;
-        create|c)
-            COMPREPLY=( $(compgen -W "" -- ${cur}) )
-            ;;
-        ls|l)
-            COMPREPLY=( $(compgen -W "" -- ${cur}) )
-            ;;
-        use|u)
-            COMPREPLY=( $(compgen -W "$(_get_skm_dirs)" -- ${cur}) )
-            ;;
-        delete|d)
-            COMPREPLY=( $(compgen -W "$(_get_skm_dirs)" -- ${cur}) )
-            ;;
-        rename|rn)
-            COMPREPLY=( $(compgen -W "$(_get_skm_dirs)" -- ${cur}) )
-            ;;
-        copy|cp)
-            COMPREPLY=( $(compgen -W "--add --del --list" -- ${cur}) )
-            ;;
-        display|dp)
-            COMPREPLY=( $(compgen -W "$(_get_skm_dirs)" -- ${cur}) )
-            ;;
-        backup|b)
-            COMPREPLY=( $(compgen -W "--restic" -- ${cur}) )
-            ;;
-        restore|r)
-            COMPREPLY=( $(compgen -W "--restic  --restic-snapshot" -- ${cur}) )
-            ;;
-        cache)
-            COMPREPLY=( $(compgen -W "$(_get_skm_dirs)" -- ${cur}) )
-            ;;
-        help|h)
-            COMPREPLY=( $(compgen -W "$(_get_skm_commands)" -- ${cur}) )
-            ;;
-        *)
-            COMPREPLY=( $(compgen -W "$(_get_skm_commands)" -- ${cur}) )
-            ;;
-    esac
-
-    return 0
+    # readline only replaces the text after the last word break (such as "="),
+    # so drop what comes before it from each candidate. "@" is the exception: it
+    # breaks words but is replaced along with the text after it.
+    head="${cur%"${cur##*[$COMP_WORDBREAKS]}"}"
+    head="${head%@}"
+    while IFS= read -r candidate; do
+        candidate="${candidate%%$'\t'*}"
+        [[ -n "$candidate" && "$candidate" == "$cur"* ]] || continue
+        printf -v candidate '%q' "${candidate#"$head"}"
+        COMPREPLY+=("$candidate")
+    done <<< "$out"
 }
 
-complete -F _skm_autocomplete skm
-
+if type compopt >/dev/null 2>&1; then
+    complete -F _skm_complete skm
+else
+    # bash 3.2 (macOS) has no compopt, so file names are always the fallback.
+    complete -o default -F _skm_complete skm
+fi
