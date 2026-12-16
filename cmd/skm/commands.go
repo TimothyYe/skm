@@ -229,5 +229,17 @@ func initCommands() []cli.Command {
 				cli.BoolFlag{Name: "list", Usage: "List all SSH keys from SSH agent cache"},
 			},
 		},
+		{
+			Name:      "completion",
+			Usage:     "Print the shell completion script for bash, zsh, or fish",
+			ArgsUsage: "bash|zsh|fish",
+			Action:    actions.Completion,
+		},
+		{
+			Name:            actions.CompleteCommand,
+			Hidden:          true,
+			SkipFlagParsing: true,
+			Action:          actions.Complete,
+		},
 	}
 }

@@ -33,6 +33,8 @@ archives:
       - LICENSE
       - README.md
       - completions/skm.bash
+      - completions/skm.zsh
+      - completions/skm.fish
 checksum:
   name_template: 'checksums.txt'
 snapshot:

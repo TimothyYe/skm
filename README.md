@@ -35,6 +35,7 @@ SKM is a simple and powerful SSH Keys Manager. It helps you to manage your multi
 * Publish a public key to GitHub, GitLab, or Bitbucket with `skm publish`
 * Soft-delete to a recoverable trash, with `skm trash list|restore|empty`
 * Prompt UI (with fuzzy search) for SSH key selection across multiple commands
+* Tab completion for commands, flags, and key aliases in bash, zsh, and fish
 * Customized SSH key store path
 * Pluggable hooks on `post-use`, `post-create`, `pre-delete`, `post-copy` events (per-key and global)
 
@@ -65,6 +66,28 @@ go get github.com/TimothyYe/skm/cmd/skm
 #### Manual Installation
 
 Download it from [releases](https://github.com/TimothyYe/skm/releases) and extact it to /usr/bin or your PATH directory.
+
+#### Shell completion
+
+Press <kbd>Tab</kbd> to complete commands, flags, and your key aliases:
+
+```bash
+% skm u <Tab>
+client-a  personal  work
+```
+
+Add the line for your shell to its config file, then open a new terminal:
+
+```bash
+# bash: ~/.bashrc (~/.bash_profile on macOS)
+eval "$(skm completion bash)"
+
+# zsh: at the end of ~/.zshrc
+source <(skm completion zsh)
+
+# fish: ~/.config/fish/config.fish
+skm completion fish | source
+```
 
 ## Usage
 ```bash
@@ -102,6 +125,7 @@ COMMANDS:
      doctor, dr       Run diagnostics against the SKM environment, agent, and stored keys.
      audit, au        Audit stored keys for weak strength, missing passphrases, and age.
      cache            Add your SSH to SSH agent cache via alias name.
+     completion       Print the shell completion script for bash, zsh, or fish.
      help, h          Shows a list of commands or help for one command.
 
 GLOBAL OPTIONS:

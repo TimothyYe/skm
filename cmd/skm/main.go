@@ -27,6 +27,12 @@ func init() {
 func main() {
 	parseArgs()
 
+	if err := newApp().Run(os.Args); err != nil {
+		fmt.Println("Failed to run skm:", err)
+	}
+}
+
+func newApp() *cli.App {
 	app := cli.NewApp()
 	app.Flags = []cli.Flag{
 		cli.StringFlag{
@@ -49,9 +55,7 @@ func main() {
 	app.Usage = utils.Usage
 	app.Version = version()
 	app.Commands = initCommands()
-	if err := app.Run(os.Args); err != nil {
-		fmt.Println("Failed to run skm:", err)
-	}
+	return app
 }
 
 // ParseArgs parses input arguments and displays the program logo
